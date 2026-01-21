@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存管理系统-操作列全固定版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        html, body { height: 100%; margin: 0; overflow: hidden; background-color: #f0f2f5; font-family: -apple-system, sans-serif; }
+        
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+
+        /* --- 顶层物理屏蔽系统 --- */
+        .card-mask-top { position: absolute; top: 0; left: 0; right: 0; height: 16px; background-color: #ffffff; z-index: 510; border-radius: 12px 12px 0 0; }
+        .card-mask-left { position: absolute; top: 0; left: 0; bottom: 65px; width: 16px; background-color: #ffffff; z-index: 500; border-radius: 12px 0 0 0; }
+        .card-mask-right { 
+            position: absolute; top: 0; right: 0; bottom: 65px; 
+            width: 116px; background-color: #ffffff; z-index: 490; 
+            border-radius: 0 12px 0 0; 
+        }
+
+        table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+
+        .sticky-thead th, tbody td {
+            box-shadow: inset -1px 0 0 0 #edf2f7, inset 0 -1px 0 0 #edf2f7;
+            padding: 0 16px;
+            background-clip: padding-box;
+        }
+
+        /* --- 表头高度与吸顶锁定 --- */
+        .sticky-thead th { 
+            position: sticky; 
+            background-color: #f9fafb !important; 
+            text-align: center;
+            height: 44px;
+            line-height: 44px;
+            font-size: 13px;
+            color: #4a5568;
+        }
+
+        .row-1 th { top: 0; z-index: 90; } 
+        .row-2 th { top: 44px; z-index: 80; } 
+        .row-3 th { top: 88px; z-index: 70; } 
+
+        /* --- 固定列逻辑 (左右) --- */
+        .fix-left { position: sticky !important; left: 0; z-index: 110 !important; background-color: #f9fafb !important; }
+        tbody .fix-left { background-color: #ffffff !important; z-index: 60 !important; }
+
+        .fix-right {
+            position: sticky !important;
+            right: 0;
+            z-index: 495 !important; 
+            background-color: #f9fafb !important;
+            /* 模拟左侧边界线 */
+            box-shadow: inset 1px 0 0 0 #edf2f7, inset 0 -1px 0 0 #edf2f7 !important;
+        }
+        tbody .fix-right { background-color: #ffffff !important; z-index: 495 !important; }
+
+        /* 重点：确保操作列的表头（跨3行）在最顶层且位置固定 */
+        thead th.fix-right { 
+            z-index: 550 !important; 
+            background-color: #f9fafb !important;
+        }
+
+        .pl-custom { padding-left: 24px !important; text-align: left !important; }
+        .text-action { color: #FF8800 !important; }
+        tbody tr { height: 52px; }
+
+        /* --- 分页样式 --- */
+        .pagination-container { display: flex; align-items: center; justify-content: flex-end; gap: 16px; color: #5f6368; font-size: 14px; }
+        .btn-page { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid #dadce0; border-radius: 6px; cursor: pointer; }
+        .btn-page:hover { background-color: #f8f9fa; }
+        .btn-page svg { width: 16px; height: 16px; fill: #5f6368; }
+        .select-size, .input-jump { height: 32px; border: 1px solid #dadce0; border-radius: 6px; padding: 0 8px; outline: none; }
+        .input-jump { width: 50px; text-align: center; margin: 0 8px; }
+    </style>
+</head>
+<body class="flex flex-col py-6">
+
+    <div class="relative flex-grow mx-6 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col overflow-hidden">
+        
+        <div class="card-mask-top"></div>
+        <div class="card-mask-left"></div>
+        <div class="card-mask-right"></div>
+
+        <div id="scrollContainer" class="flex-grow overflow-auto custom-scroll px-4 pb-4 pt-4"> 
+            <table class="min-w-[2800px]">
+                <thead class="sticky-thead">
+                    <tr class="row-1">
+                        <th rowspan="3" class="w-[150px] pl-custom fix-left">日期</th>
+                        <th colspan="13">库存管理系统（操作列表头固定终极版）</th>
+                        <th rowspan="3" class="w-[100px] fix-right">操作</th>
+                    </tr>
+                    <tr class="row-2">
+                        <th rowspan="2" class="w-[120px]">姓名</th>
+                        <th colspan="4">收货主信息</th>
+                        <th rowspan="2" class="w-[200px]">扩展字段 1</th>
+                        <th rowspan="2" class="w-[200px]">扩展字段 2</th>
+                        <th rowspan="2" class="w-[200px]">扩展字段 3</th>
+                        <th rowspan="2" class="w-[200px]">扩展字段 4</th>
+                        <th rowspan="2" class="w-[200px]">扩展字段 5</th>
+                        <th rowspan="2" class="w-[200px]">扩展字段 6</th>
+                        <th rowspan="2" class="w-[200px]">扩展字段 7</th>
+                        <th rowspan="2" class="w-[200px]">扩展字段 8</th>
+                    </tr>
+                    <tr class="row-3">
+                        <th class="w-[120px]">省</th><th class="w-[120px]">市</th><th class="w-[300px]">详细地址</th><th class="w-[120px]">邮编</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTable" class="divide-y divide-gray-100 text-sm text-gray-700"></tbody>
+            </table>
+        </div>
+
+        <div class="shrink-0 h-[65px] px-6 border-t border-gray-50 bg-white flex justify-between items-center z-[520] rounded-b-xl">
+            <div class="text-gray-400 text-sm">共 500 条记录</div>
+            <div class="pagination-container">
+                <select class="select-size text-sm" onchange="changePageSize()">
+                    <option value="10">10 条/页</option>
+                    <option value="50" selected>50 条/页</option>
+                    <option value="100">100 条/页</option>
+                </select>
+                <div class="flex items-center gap-3">
+                    <button class="btn-page" onclick="prevPage()"><svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+                    <div class="font-medium text-gray-700"><span id="currentPage">1</span> / <span id="totalPages">10</span></div>
+                    <button class="btn-page" onclick="nextPage()"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+                </div>
+                <div class="flex items-center text-gray-600">
+                    <span>前往</span>
+                    <input type="number" id="jumpInput" class="input-jump" value="1" onkeypress="if(event.keyCode==13) jumpToPage()">
+                    <span>页</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1, pageSize = 50, totalRecords = 500;
+        function renderTable() {
+            const body = document.getElementById('dataTable');
+            const totalPages = Math.ceil(totalRecords / pageSize);
+            document.getElementById('totalPages').innerText = totalPages;
+            document.getElementById('currentPage').innerText = currentPage;
+            document.getElementById('jumpInput').value = currentPage;
+            let html = '';
+            for (let i = 0; i < pageSize; i++) {
+                const id = (currentPage - 1) * pageSize + i + 1;
+                if (id > totalRecords) break;
+                html += `<tr>
+                    <td class="pl-[24px] fix-left font-medium">2026-01-21</td>
+                    <td class="text-center">用户_${id}</td>
+                    <td class="text-center text-gray-500">上海</td><td class="text-center text-gray-500">普陀区</td>
+                    <td class="text-center truncate">测试：操作列表头已完全固定</td><td class="text-center text-gray-400 font-mono">200333</td>
+                    ${Array(8).fill(0).map((_, idx) => `<td class="text-center text-gray-400 truncate">数据 ${id}-${idx+1}</td>`).join('')}
+                    <td class="text-center fix-right"><button class="text-action font-semibold hover:underline">编辑</button></td>
+                </tr>`;
+            }
+            body.innerHTML = html;
+            document.getElementById('scrollContainer').scrollTop = 0;
+        }
+        function jumpToPage() { const v = parseInt(document.getElementById('jumpInput').value); if(v >= 1 && v <= Math.ceil(totalRecords/pageSize)) { currentPage = v; renderTable(); } }
+        function prevPage() { if(currentPage > 1) { currentPage--; renderTable(); } }
+        function nextPage() { if(currentPage < Math.ceil(totalRecords/pageSize)) { currentPage++; renderTable(); } }
+        function changePageSize() { pageSize = parseInt(document.querySelector('.select-size').value); currentPage = 1; renderTable(); }
+        renderTable();
+    </script>
+</body>
+</html>
